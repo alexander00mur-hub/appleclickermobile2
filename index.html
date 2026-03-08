@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Apple Clicker Mobile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background: linear-gradient(180deg, #2b5a3a 0%, #1d3e2a 100%);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid #b5794b;
+        }
+
+        .stat-box { text-align: center; color: #fee8b0; }
+        .stat-value { display: block; font-size: 28px; font-weight: 900; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .stat-label { font-size: 12px; text-transform: uppercase; opacity: 0.8; }
+
+        .click-zone {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .apple-main {
+            width: 60vw;
+            height: 60vw;
+            max-width: 250px;
+            max-height: 250px;
+            background: radial-gradient(circle at 30% 30%, #fb5b3a, #c1221a 65%, #8f1710);
+            border-radius: 50%;
+            box-shadow: 0 15px 0 #6b2c1a, 0 20px 40px rgba(0,0,0,0.4);
+            position: relative;
+            transition: transform 0.05s;
+            cursor: pointer;
+        }
+
+        .apple-main:active { transform: scale(0.92) translateY(5px); }
+
+        .click-float {
+            position: absolute;
+            color: #fff;
+            font-weight: bold;
+            font-size: 24px;
+            pointer-events: none;
+            animation: floatUp 0.6s ease-out forwards;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-100px); opacity: 0; }
+        }
+
+        .shop-panel {
+            height: 40vh;
+            background: #f5e1c0;
+            border-radius: 30px 30px 0 0;
+            padding: 20px;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .shop-title { font-weight: 800; margin-bottom: 15px; color: #513d24; display: flex; justify-content: space-between; }
+        .upgrade-list { overflow-y: auto; flex: 1; padding-bottom: 20px; }
+        .upgrade-card {
+            background: #fff;
+            margin-bottom: 12px;
+            padding: 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 2px solid #d8a454;
+            box-shadow: 0 4px 0 #a56f2e;
+        }
+        .upgrade-card:active { transform: translateY(2px); box-shadow: 0 2px 0 #a56f2e; }
+        .upgrade-card.disabled { opacity: 0.6; filter: grayscale(1); }
+        .upgrade-info { flex: 1; }
+        .upgrade-name { font-weight: bold; color: #392b15; }
+        .upgrade-cost { color: #8f1710; font-weight: 800; font-size: 14px; }
+        .upgrade-icon { font-size: 30px; }
+        .reset-btn { font-size: 10px; opacity: 0.5; color: #513d24; text-decoration: underline; cursor: pointer;}
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="stat-box">
+            <span class="stat-label">Яблоки</span>
+            <span class="stat-value" id="appleCount">0</span>
+        </div>
+        <div class="stat-box">
+            <span class="stat-label">В сек.</span>
+            <span class="stat-value" id="autoValue">0</span>
+        </div>
+    </div>
+<div class="click-zone">
+        <div class="apple-main" id="appleBtn"></div>
+    </div>
+
+    <div class="shop-panel">
+        <div class="shop-title">
+            <span>МАГАЗИН</span>
+            <span class="reset-btn" id="resetBtn">Сброс</span>
+        </div>
+        
+        <div class="upgrade-list">
+            <div class="upgrade-card" id="upClick">
+                <div class="upgrade-icon">🔪</div>
+                <div class="upgrade-info">
+                    <div class="upgrade-name">Острый нож (+1 к клику)</div>
+                    <div class="upgrade-cost">🍎 <span id="costClick">20</span></div>
+                </div>
+            </div>
+
+            <div class="upgrade-card" id="upAuto">
+                <div class="upgrade-icon">🐛</div>
+                <div class="upgrade-info">
+                    <div class="upgrade-name">Червяк (+1 в сек)</div>
+                    <div class="upgrade-cost">🍎 <span id="costAuto">50</span></div>
+                </div>
+            </div>
+
+            <div class="upgrade-card" id="upFarm">
+                <div class="upgrade-icon">🧺</div>
+                <div class="upgrade-info">
+                    <div class="upgrade-name">Корзина (+5 в сек)</div>
+                    <div class="upgrade-cost">🍎 <span id="costFarm">250</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let state = {
+            apples: 0,
+            clickPower: 1,
+            autoCPS: 0,
